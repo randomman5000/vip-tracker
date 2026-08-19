@@ -4,16 +4,18 @@
  * ============================================================
  * Data shape:
  * {
- *   version: 1,
+ *   version: 2,
  *   months: {
  *     "2026-08": {
- *       books: [ { id, name, region, budget, paused, notes[], redepRules[] } ],
+ *       books: [ { id, name, region, budget, paused, notes[], redepRules[], signupLink } ],
  *       vips:  [ { id, name, priority, note,
  *                  assignments: { [bookId]: { amount, done, note } },
- *                  redeps: [ { bookId, amount, done } ] } ]
+ *                  redeps: [ { bookId, amount, done } ],
+ *                  signups: { [bookId]: 'none'|'link'|'signed' } } ]
  *     }
  *   }
  * }
+ * v1 -> v2 migration adds signupLink + signups automatically.
  * ============================================================ */
 (function (global) {
   'use strict';
@@ -35,17 +37,36 @@
   }
 
   function defaultState() {
-    var s = { version: 1, months: {} };
+    var s = { version: 2, months: {} };
     s.months[currentMonthKey()] = emptyMonth();
     return s;
+  }
+
+  /* Graceful v1 -> v2 migration: adds signup tracking fields. */
+  function migrate(state) {
+    if (!state.months) state.months = {};
+    Object.keys(state.months).forEach(function (k) {
+      var m = state.months[k];
+      if (!m.books) m.books = [];
+      if (!m.vips) m.vips = [];
+      m.books.forEach(function (b) {
+        if (typeof b.signupLink !== 'string') b.signupLink = '';
+      });
+      m.vips.forEach(function (v) {
+        if (!v.signups || typeof v.signups !== 'object') v.signups = {};
+        if (!v.assignments) v.assignments = {};
+        if (!v.redeps) v.redeps = [];
+      });
+    });
+    state.version = 2;
+    return state;
   }
 
   function load() {
     if (_state) return _state;
     try {
       var raw = global.localStorage.getItem(KEY);
-      _state = raw ? JSON.parse(raw) : defaultState();
-      if (!_state.months) _state.months = {};
+      _state = raw ? migrate(JSON.parse(raw)) : defaultState();
     } catch (e) {
       console.warn('VIPStore: failed to load, starting fresh.', e);
       _state = defaultState();
@@ -96,11 +117,12 @@
     }
     var s = load();
     if (mode === 'replace') {
-      _state = { version: 1, months: incoming.months };
+      _state = migrate({ version: 2, months: incoming.months });
     } else {
       Object.keys(incoming.months).forEach(function (k) {
         s.months[k] = incoming.months[k];
       });
+      migrate(s);
     }
     save();
     return Object.keys(incoming.months);

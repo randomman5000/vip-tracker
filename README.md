@@ -13,7 +13,13 @@ A self-contained, static VIP deposit & ReDep tracking dashboard. No frameworks, 
 - **Month selector** — every month keeps its own independent data; flip back to review past months.
 - **Search, filters & bulk actions** — search VIPs/books, filter pending/done/priority, mark a whole book done/pending in one click.
 - **Priority flags, renaming & notes** — star VIPs, click a name to rename it to the real client, right-click a cell for a per-cell note, 💬 for a per-VIP note.
-- **localStorage persistence** — everything is saved in your browser automatically. **Export/Import JSON** for backups or moving between devices.
+- **📝 To-Do digest view** — per book: the **exact dollar amounts still to send** (click a chip to mark it sent), $ sent vs $ left totals, VIPs still needing ReDeps, VIPs missing signups. **⧉ Copy digest** exports the whole to-do list as plain text.
+- **🔗 Signup tracker** — per-VIP-per-book signup status (❌ Not signed up → ✉️ Link sent → ✅ Signed up). Pick a book and instantly see who still needs a signup link. Store the signup/referral URL per book and copy it in one click. Signup dots also show in the grid — **Shift+click any cell** to cycle a VIP's status.
+- **⧉ Copy remaining amounts** — the `⧉ left` button in each book column header (and `⧉ copy` in To-Do) copies the unsent amounts for that book straight to your clipboard.
+- **↩ Undo** — every change (toggles, bulk actions, deletes, parses) can be undone with **Ctrl+Z** or the Undo button. Fail-safe against misclicks.
+- **Sorting & sticky column** — sort by name, pending-first, priority or amount; the VIP name column stays pinned while you scroll across books.
+- **Keyboard shortcuts** — `/` search · `G` grid · `T` to-do · `S` signups · `1/2/3` regions · `P` paste assignments · `Ctrl+Z` undo · `Esc` close.
+- **localStorage persistence** — everything is saved in your browser automatically. **Export/Import JSON** for backups or moving between devices (old backups migrate automatically).
 
 ## 🚀 Deploy to GitHub Pages
 

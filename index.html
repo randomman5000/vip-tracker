@@ -37,6 +37,7 @@
       </div>
       <div class="header-actions">
         <button id="btnInput" class="btn btn-primary">📋 Paste Assignments</button>
+        <button id="btnUndo" class="btn btn-ghost" title="Undo last change (Ctrl+Z)" disabled>↩ Undo</button>
         <button id="btnExport" class="btn btn-ghost" title="Download JSON backup">⬇ Export</button>
         <button id="btnImport" class="btn btn-ghost" title="Restore from JSON backup">⬆ Import</button>
         <input type="file" id="importFile" accept=".json,application/json" hidden />
@@ -75,15 +76,22 @@
 
   <!-- ============ TOOLBAR ============ -->
   <nav class="toolbar glass">
-    <div class="region-tabs" id="regionTabs">
-      <button class="tab active" data-region="ALL">🌐 All Regions</button>
-      <button class="tab" data-region="ON">🍁 Ontario</button>
-      <button class="tab" data-region="AB">⛰️ Alberta</button>
+    <div class="toolbar-left">
+      <div class="view-tabs" id="viewTabs">
+        <button class="tab active" data-view="grid" title="Tracker grid (G)">📊 Grid</button>
+        <button class="tab" data-view="todo" title="What's left to do (T)">📝 To-Do</button>
+        <button class="tab" data-view="signups" title="Signup tracking (S)">🔗 Signups</button>
+      </div>
+      <div class="region-tabs" id="regionTabs">
+        <button class="tab active" data-region="ALL">🌐 All</button>
+        <button class="tab" data-region="ON">🍁 Ontario</button>
+        <button class="tab" data-region="AB">⛰️ Alberta</button>
+      </div>
     </div>
     <div class="toolbar-right">
       <div class="search-box glass-inset">
         <span>🔍</span>
-        <input type="search" id="searchInput" placeholder="Search VIPs, books…" />
+        <input type="search" id="searchInput" placeholder="Search VIPs, books…  ( / )" />
       </div>
       <select id="filterSelect" class="select glass-inset" title="Filter rows">
         <option value="all">All VIPs</option>
@@ -91,13 +99,20 @@
         <option value="done">✅ Completed only</option>
         <option value="priority">⭐ Priority only</option>
       </select>
+      <select id="sortSelect" class="select glass-inset" title="Sort rows">
+        <option value="default">Sort: Default</option>
+        <option value="name">Sort: Name A–Z</option>
+        <option value="pending">Sort: Pending first</option>
+        <option value="priority">Sort: Priority first</option>
+        <option value="amount">Sort: Amount high–low</option>
+      </select>
       <button id="btnAddVip" class="btn btn-ghost">＋ Add VIP</button>
     </div>
   </nav>
 
   <!-- ============ MAIN GRID ============ -->
   <main class="main-area">
-    <section class="grid-panel glass">
+    <section class="grid-panel glass" id="viewGrid">
       <div class="grid-scroll" id="gridScroll">
         <table class="tracker-grid" id="trackerGrid"></table>
         <div class="empty-state" id="emptyState">
@@ -112,8 +127,28 @@
         <span class="legend-item"><i class="dot dot-green"></i> Completed</span>
         <span class="legend-item"><i class="dot dot-blue"></i> ReDep slot</span>
         <span class="legend-item">⭐ Priority</span>
-        <span class="legend-item">💬 Cell note (right-click a cell)</span>
+        <span class="legend-item">💬 Note (right-click cell)</span>
+        <span class="legend-item"><i class="su-dot su-none"></i>/<i class="su-dot su-link"></i>/<i class="su-dot su-signed"></i> Signup: none / link sent / signed (Shift+click cell)</span>
       </div>
+    </section>
+
+    <!-- ============ TO-DO DIGEST VIEW ============ -->
+    <section class="todo-panel glass" id="viewTodo" hidden>
+      <div class="panel-head">
+        <h2>📝 What's Left To Do</h2>
+        <button class="mini-btn" id="btnCopyTodo" title="Copy the whole to-do digest to clipboard">⧉ Copy digest</button>
+      </div>
+      <div class="todo-list" id="todoList"></div>
+    </section>
+
+    <!-- ============ SIGNUPS VIEW ============ -->
+    <section class="signup-panel glass" id="viewSignups" hidden>
+      <div class="panel-head">
+        <h2>🔗 Signup Tracker</h2>
+        <span class="panel-sub">Who still needs a signup link for each book — click a name to cycle status</span>
+      </div>
+      <div class="signup-bookbar" id="signupBookBar"></div>
+      <div class="signup-detail" id="signupDetail"></div>
     </section>
 
     <!-- ============ SUMMARY / NOTES ============ -->
