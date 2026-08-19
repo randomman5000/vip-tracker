@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIP Tracker — Deposit &amp; ReDep Dashboard</title>
+  <meta name="description" content="Track VIP deposit assignments and ReDeps across sportsbooks and regions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- ============ HEADER ============ -->
+  <header class="app-header glass">
+    <div class="brand">
+      <span class="brand-icon">💎</span>
+      <div>
+        <h1>VIP Tracker</h1>
+        <span class="brand-sub">Deposits &amp; ReDeps Dashboard</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="month-picker glass-inset" title="Tracking month">
+        <button id="monthPrev" class="icon-btn" aria-label="Previous month">‹</button>
+        <input type="month" id="monthInput" />
+        <button id="monthNext" class="icon-btn" aria-label="Next month">›</button>
+      </div>
+      <div class="countdown glass-inset" id="countdown" title="Time left until end of month">
+        <span class="countdown-num" id="countdownDays">–</span>
+        <span class="countdown-label">days left</span>
+      </div>
+      <div class="header-actions">
+        <button id="btnInput" class="btn btn-primary">📋 Paste Assignments</button>
+        <button id="btnExport" class="btn btn-ghost" title="Download JSON backup">⬇ Export</button>
+        <button id="btnImport" class="btn btn-ghost" title="Restore from JSON backup">⬆ Import</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden />
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="dashboard">
+    <div class="stat-card glass">
+      <div class="stat-ring" id="ringOverall">
+        <svg viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="ring-text"><span id="overallPct">0%</span><small>overall</small></div>
+      </div>
+    </div>
+    <div class="stat-card glass">
+      <span class="stat-label">VIP Deposits</span>
+      <span class="stat-value"><b id="statVipsDone">0</b> / <span id="statVipsTotal">0</span></span>
+      <div class="bar"><div class="bar-fill fill-green" id="barVips"></div></div>
+      <span class="stat-foot" id="statVipsMoney">$0 placed of $0</span>
+    </div>
+    <div class="stat-card glass">
+      <span class="stat-label">ReDeps</span>
+      <span class="stat-value"><b id="statRedepsDone">0</b> / <span id="statRedepsTotal">0</span></span>
+      <div class="bar"><div class="bar-fill fill-blue" id="barRedeps"></div></div>
+      <span class="stat-foot" id="statRedepsMoney">$0 placed of $0</span>
+    </div>
+    <div class="stat-card glass stat-books">
+      <span class="stat-label">Per-Book Progress</span>
+      <div class="book-bars" id="bookBars"><span class="empty-hint">No books yet — paste your assignments to begin.</span></div>
+    </div>
+  </section>
+
+  <!-- ============ TOOLBAR ============ -->
+  <nav class="toolbar glass">
+    <div class="region-tabs" id="regionTabs">
+      <button class="tab active" data-region="ALL">🌐 All Regions</button>
+      <button class="tab" data-region="ON">🍁 Ontario</button>
+      <button class="tab" data-region="AB">⛰️ Alberta</button>
+    </div>
+    <div class="toolbar-right">
+      <div class="search-box glass-inset">
+        <span>🔍</span>
+        <input type="search" id="searchInput" placeholder="Search VIPs, books…" />
+      </div>
+      <select id="filterSelect" class="select glass-inset" title="Filter rows">
+        <option value="all">All VIPs</option>
+        <option value="pending">⏳ Pending only</option>
+        <option value="done">✅ Completed only</option>
+        <option value="priority">⭐ Priority only</option>
+      </select>
+      <button id="btnAddVip" class="btn btn-ghost">＋ Add VIP</button>
+    </div>
+  </nav>
+
+  <!-- ============ MAIN GRID ============ -->
+  <main class="main-area">
+    <section class="grid-panel glass">
+      <div class="grid-scroll" id="gridScroll">
+        <table class="tracker-grid" id="trackerGrid"></table>
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">📋</div>
+          <h2>No assignments yet</h2>
+          <p>Click <b>Paste Assignments</b> and drop in your raw VIP assignment text —<br/>the parser will build your tracker automatically.</p>
+          <button class="btn btn-primary" id="btnEmptyInput">📋 Paste Assignments</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><i class="dot dot-red"></i> Pending deposit</span>
+        <span class="legend-item"><i class="dot dot-green"></i> Completed</span>
+        <span class="legend-item"><i class="dot dot-blue"></i> ReDep slot</span>
+        <span class="legend-item">⭐ Priority</span>
+        <span class="legend-item">💬 Cell note (right-click a cell)</span>
+      </div>
+    </section>
+
+    <!-- ============ SUMMARY / NOTES ============ -->
+    <aside class="summary-panel glass" id="summaryPanel">
+      <div class="panel-head">
+        <h2>📌 Book Instructions</h2>
+      </div>
+      <div class="summary-list" id="summaryList">
+        <span class="empty-hint">Parsed budget types, ReDep rules and special instructions per book will appear here.</span>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ============ INPUT DRAWER ============ -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="input-drawer glass" id="inputDrawer" aria-hidden="true">
+    <div class="panel-head">
+      <h2>📋 Paste Raw Assignments</h2>
+      <button class="icon-btn" id="btnCloseDrawer" aria-label="Close">✕</button>
+    </div>
+    <p class="drawer-hint">Paste the assignment message exactly as you received it. The parser understands region headers (ONTARIO / ALBERTA), <code>—› Book (ON) - Budget ‹—</code> headers, NEW VIP amounts &amp; ranges, ReDep rules and PAUSED books.</p>
+    <textarea id="rawInput" placeholder="ONTARIO&#10;&#10;—> MGM-S (ON) - Extended + Direct <—&#10;New VIPs - Direct: $2000, $2286, $2400…&#10;ReDeps - Direct: Each of them get 2-3 ReDeps of $1200 - $1800…"></textarea>
+    <div class="drawer-actions">
+      <button class="btn btn-ghost" id="btnSample">Load sample</button>
+      <button class="btn btn-primary" id="btnParse">⚡ Parse &amp; Preview</button>
+    </div>
+    <div class="parse-preview" id="parsePreview"></div>
+    <div class="drawer-actions" id="applyActions" hidden>
+      <label class="check"><input type="checkbox" id="chkReplace" /> Replace existing data for this month</label>
+      <button class="btn btn-success" id="btnApply">✔ Add to tracker</button>
+    </div>
+  </aside>
+
+  <!-- ============ TOAST ============ -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/parser.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
